@@ -10,9 +10,10 @@ import { TOOLS } from './tools.js'
 import { WRITE_TOOLS } from './write-tools.js'
 import { ROUTINE_TOOLS } from './routine-tools.js'
 import { BODYWEIGHT_TOOLS } from './bodyweight-tools.js'
+import { ACTIVITY_TOOLS } from './activity-tools.js'
 
 export const VERSION = '0.2.0'
-export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS]
+export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS, ...ACTIVITY_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES).
 export const TOOL_NEEDS = {
@@ -31,6 +32,7 @@ export const TOOL_NEEDS = {
   // Workouts and Plans alike; this tool asks for Plans, where making exercises belongs).
   create_exercise: ['plans', 'apply'],
   log_bodyweight: ['bodyweight', 'apply'],
+  list_activities: ['workouts', 'view'],
 }
 const RANK = { off: 0, view: 1, apply: 2 }
 const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'log_bodyweight'])
@@ -50,6 +52,7 @@ export function toolAllowed(name, scopes) {
 export const INSTRUCTIONS = [
   'openGym is the user\'s own gym tracker: their routines, weekly plan, logged workouts and body weight.',
   'Read before you advise: list_routines and get_week_plan for the plan, list_workouts and estimate_1rm for how training went, muscle_balance for what is under- or over-trained, list_favourites for the exercises the user starred, get_bodyweight and get_measurements for the body.',
+  'Sport outside the gym (runs, rides, from Garmin, Strava or a watch over Apple Health) is in list_activities, not in the workouts.',
   'To build or change a plan, find each exercise with search_exercises and pass its id, then call create_routine or update_routine with dry_run: true, show the user the preview and save only after they agree.',
   'An exercise the library lacks is added as the user\'s own with create_exercise (or create_custom on a routine\'s exercise), once they confirm the name.',
   'For cardio routine targets, put `minutes`, `speed`, and optional `incline` on the exercise object; use `speed_unit` for kmh or mph. A note does not set a numeric duration. Do not apply these fields to slots already in distance mode; change the mode in the app first.',
