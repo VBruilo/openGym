@@ -130,7 +130,7 @@ preview writes with `dry_run`, save after the user agrees.
 | get_bodyweight | Body weight: See |
 | get_measurements | Measurements: See |
 | log_workout, delete_workout | Workouts: Change directly |
-| create_routine, update_routine, delete_routine, create_exercise | Plans: Change directly |
+| create_routine, update_routine, delete_routine, create_exercise, override_day | Plans: Change directly |
 | delete_exercise | Workouts and Plans: Change directly |
 | log_bodyweight | Body weight: Change directly |
 

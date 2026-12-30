@@ -12,9 +12,10 @@ import { ROUTINE_TOOLS } from './routine-tools.js'
 import { BODYWEIGHT_TOOLS } from './bodyweight-tools.js'
 import { ACTIVITY_TOOLS } from './activity-tools.js'
 import { DELETE_TOOLS } from './delete-tools.js'
+import { DAY_TOOLS } from './day-tools.js'
 
 export const VERSION = '0.2.0'
-export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS, ...ACTIVITY_TOOLS, ...DELETE_TOOLS]
+export const ALL_TOOLS = [...TOOLS, ...WRITE_TOOLS, ...ROUTINE_TOOLS, ...BODYWEIGHT_TOOLS, ...ACTIVITY_TOOLS, ...DELETE_TOOLS, ...DAY_TOOLS]
 
 // What each tool needs of a scoped token: [category, level] (api/tokens.js TOKEN_CATEGORIES), a
 // list of those when any one will do, or { all: [...] } when it takes every one.
@@ -33,6 +34,7 @@ export const TOOL_NEEDS = {
   // One of the user's own exercises, for the plans an assistant builds (the api files customEx under
   // Workouts and Plans alike; this tool asks for Plans, where making exercises belongs).
   create_exercise: ['plans', 'apply'],
+  override_day: ['plans', 'apply'],
   log_bodyweight: ['bodyweight', 'apply'],
   list_activities: ['workouts', 'view'],
   delete_workout: ['workouts', 'apply'],
@@ -40,7 +42,7 @@ export const TOOL_NEEDS = {
   delete_exercise: { all: [['workouts', 'apply'], ['plans', 'apply']] },
 }
 const RANK = { off: 0, view: 1, apply: 2 }
-const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'log_bodyweight', 'delete_workout', 'delete_exercise'])
+const WRITES = new Set(['log_workout', 'create_routine', 'update_routine', 'delete_routine', 'create_exercise', 'log_bodyweight', 'delete_workout', 'delete_exercise', 'override_day'])
 
 /** Whether a token holding `scopes` can use tool `name`. No scopes (the data folder, a paired
  *  session): every tool. A tool not in TOOL_NEEDS is never offered to a scoped token. */
@@ -63,6 +65,7 @@ export const INSTRUCTIONS = [
   'An exercise the library lacks is added as the user\'s own with create_exercise (or create_custom on a routine\'s exercise), once they confirm the name.',
   'For cardio routine targets, put `minutes`, `speed`, and optional `incline` on the exercise object; use `speed_unit` for kmh or mph. A note does not set a numeric duration. Do not apply these fields to slots already in distance mode; change the mode in the app first.',
   'Routines can sit in folders in Plan (a programme, a training block): list_routines has the folders in use and each routine\'s own, and `folder` on create_routine or update_routine files one. Put a new routine beside the ones it belongs with, and ask when it is not clear which folder. A folder named Archive (or that word in the user\'s language) is for routines no longer in use: it stays folded and its routines are left off the watch, so file nothing there the user still trains with.',
+  'To change one date only (another routine, a rest day, back to the plan), use override_day, dry_run first; the weekly plan stays as it is.',
   'To log a session the user describes, use log_workout (dry_run first if you had to guess anything); a weigh-in, log_bodyweight.',
   'Weights are in the profile\'s unit (kg or lb) unless you say otherwise. Deleting (delete_routine, delete_workout, delete_exercise) needs the user\'s explicit yes.',
   'A tool that is missing was not granted: the user picks what you may see and change when they connect openGym.',

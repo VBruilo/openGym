@@ -92,6 +92,7 @@ Fourteen read-only tools, and eight that write:
 | `delete_routine` | *Writes.* Only with `confirm: true` and the `expected_revision` from `get_routine`. |
 | `delete_workout` | *Writes.* One logged workout, gone on every device. `dry_run: true` shows it and answers the revision; then `confirm: true` with that `expected_revision`. Remembered working weights stay, as in the app (`weights_kept`). Needs Workouts: Change directly. |
 | `delete_exercise` | *Writes.* One of your own exercises, the same way. Refused while a routine or programme uses it (`used_in`); logged sets keep its name. Needs Workouts and Plans: Change directly. |
+| `override_day` | *Writes.* "Bodyweight A on Saturday, just this once" → one date gets other routines (`routine_ids`, one or several), a rest day (`rest: true`) or its weekly plan back (`clear: true`). `dry_run: true` shows the date before and after and answers the revision. The weekly plan is not changed. Needs Plans: Change directly. |
 | `log_bodyweight` | *Writes.* "I weighed 78.4 this morning" → a weigh-in on that day at its time (several a day, as in the app; the same time again corrects it), in the unit you said it in. A weight more than 15% off the last one is asked about first (`confirmed: true`). Needs Body weight: Change directly. |
 | `create_exercise` | *Writes.* "Add Tindeq half crimp pull to my exercises" → one of your own exercises (name up to 80 characters, body part, optional equipment, description and muscles), with no session logged and no routine. A name the library already has, or one that means several, is refused with the ids to use. `create_routine` and `update_routine` can also make one on the spot with `create_custom` (not for cardio), listed under `new_custom_exercises`. Needs Plans: Change directly. |
 
@@ -255,8 +256,8 @@ a laptop and fails under `CI`). The workout it builds is tested in
   what keep a write from being undone by the next phone that merges.
   - **Done:** `log_workout`, on the paired-session token (`scripts/pair.mjs`).
   - **Done:** routines (`create_routine`, `update_routine`, `delete_routine`), `create_exercise`, `log_bodyweight`.
-  - **Done:** `delete_workout`, `delete_exercise`.
-  - Next: `assign_weekday`, `override_day`, log corrections.
+  - **Done:** `delete_workout`, `delete_exercise`, `override_day`.
+  - Next: `assign_weekday`, log corrections.
 - **Phase 3:** Streamable HTTP transport, opt-in 4th container in `docker-compose.yml`. Same
   tool implementations, second transport — the MCP SDK supports both behind one tool registration.
 
