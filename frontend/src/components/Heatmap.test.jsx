@@ -131,3 +131,32 @@ it('draws given counts per day, with the caller legend and no metric switch', ()
   expect(cell(day(5)).classList.contains('l0')).toBe(true)     // a workout is not a photo
   act(() => cell(day(1)).click()); expect(onDay).toHaveBeenCalledWith(day(1))
 })
+
+it('counts activities by time, names them, and leaves them out of volume', () => {
+  const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return isoOf(d) }
+  const start = new Date(); start.setDate(start.getDate() - 2); start.setHours(8, 0, 0, 0)
+  const S = {
+    unit: 'kg',
+    workouts: [{ d: day(2), start: +start, end: +start + 30 * 60000, vol: 1000 }],
+    activities: {
+      a: { d: day(1), sport: 'run', min: 89, km: 15.76, src: 'ah', _ts: 1 },
+      b: { d: day(2), sport: 'ride', min: 20, src: 'manual', _ts: 1 },
+      gone: { _ts: 2 },
+    },
+  }
+  const before = structuredClone(S), onDay = vi.fn()
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+  act(() => root.render(<Heatmap S={S} onDay={onDay} />))
+  const cell = d => [...host.querySelectorAll('.hm-c[title]')].find(e => e.title.startsWith(d))
+  const shaded = () => host.querySelectorAll('.hm-grid .hm-c:not(.l0)').length
+  expect(cell(day(1)).title).toBe(day(1) + ' · Run · 89 min')
+  expect(cell(day(1)).classList.contains('l4')).toBe(true)
+  expect(cell(day(2)).title).toBe(day(2) + ' · 1 workout · 30 min · 1,000 kg · Ride · 20 min')
+  expect(shaded()).toBe(2)
+  act(() => cell(day(1)).click()); expect(onDay).toHaveBeenCalledWith(day(1))
+  act(() => [...host.querySelectorAll('button')].find(e => e.textContent === 'Volume').click())
+  expect(shaded()).toBe(1)
+  expect(cell(day(1)).title).toBe(day(1))
+  expect(cell(day(2)).title).toBe(day(2) + ' · 1 workout · 30 min · 1,000 kg')
+  expect(S).toEqual(before)
+})

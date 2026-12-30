@@ -5,10 +5,12 @@ import { t, tn } from '../lib/i18n.js'
 import { tappable } from '../lib/use-sheet-keyboard.js'
 import { Segmented } from './ui.jsx'
 import { dayNoteOf, dayNoteLine } from '../lib/day-notes.js'
+import { activitiesOf, activityName } from '../lib/activities.js'
 
 const normalizeMetric = value => value === 'vol' ? 'vol' : 'time'
 
-// GitHub-style activity heatmap, shaded by the selected time or volume metric per day.
+// GitHub-style activity heatmap, shaded by the selected time or volume metric per day. Time counts
+// runs, rides and matches too (lib/activities.js); they have no volume, so Volume is workouts only.
 // With `counts` ({ 'YYYY-MM-DD': n }) it draws those instead, with no Time/Volume switch: the
 // progress-photo gallery's chart of the days that have photos (#949). `legend` is then the
 // [fewer, more] words at the ends of the scale and `countLabel(n)` a day's tooltip.
@@ -42,10 +44,25 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
     a.vol += sessionVolume(w, S)
     a.min += Math.max(0, Math.round(workoutDuration(w) / 60000))
   })
+  if (metricValue === 'min') for (const act of activitiesOf(S)) {
+    const a = agg[act.d] = agg[act.d] || { n: 0, vol: 0, min: 0 }
+    a.min += act.min
+    a.sport = [...(a.sport || []), act]
+  }
   const values = Object.values(agg).map(a => a[metricValue]).filter(v => v > 0).sort((a, b) => a - b)
   const q = p => (values.length ? values[Math.min(values.length - 1, Math.floor(p * values.length))] : 0)
   const t1 = q(0.25), t2 = q(0.5), t3 = q(0.75)
   const level = a => !a ? 0 : !a[metricValue] ? 1 : a[metricValue] >= t3 ? 4 : a[metricValue] >= t2 ? 3 : a[metricValue] >= t1 ? 2 : 1
+
+  // The workouts with their own minutes and volume, then each activity by name.
+  const dayLine = a => {
+    const sport = a.sport || []
+    const gymMin = a.min - sport.reduce((sum, act) => sum + act.min, 0)
+    return [
+      ...(a.n ? [tn('{0} workout', '{0} workouts', a.n), t('{0} min', gymMin), fmtVol(a.vol, S.unit)] : []),
+      ...sport.flatMap(act => [activityName(act, t), t('{0} min', act.min)]),
+    ].join(' · ')
+  }
 
   const today = new Date(); today.setHours(12, 0, 0, 0)
   const ws = weekStartOf(S)
@@ -75,7 +92,7 @@ export default function Heatmap({ S, onDay, metric: selectedMetric, onMetricChan
       const note = !counts && !a && dayNoteOf(S, key)
       const cls = 'hm-c l' + level(a) + (note ? ' noted' : '') + (key === todayISO() ? ' today' : '') + (day > today ? ' future' : '')
       cells.push(<div key={d} className={cls}
-        title={key + (a && counts ? ` · ${countLabel ? countLabel(a.n) : a.n}` : a ? ` · ${tn('{0} workout', '{0} workouts', a.n)} · ${t('{0} min', a.min)} · ${fmtVol(a.vol, S.unit)}` : note ? ` · ${dayNoteLine(note, t)}` : '')}
+        title={key + (a && counts ? ` · ${countLabel ? countLabel(a.n) : a.n}` : a ? ` · ${dayLine(a)}` : note ? ` · ${dayNoteLine(note, t)}` : '')}
         {...tappable(a || note ? () => onDay?.(key) : undefined)} />)
     }
     cols.push(<div key={wk} className="hm-col">{cells}</div>)
